@@ -127,6 +127,19 @@ class TestClientInit:
             _, kwargs = mock_req.call_args
             assert kwargs["params"]["webhook_key"] == "test-api-key-12345"
 
+    def test_webhook_key_redacted_from_errors(self, client):
+        """A failed request must not leak the key through the error text."""
+        import requests
+
+        err = requests.HTTPError(
+            "401 Client Error for url: https://x/campaigns?webhook_key=test-api-key-12345"
+        )
+        with patch.object(client.session, "request", side_effect=err):
+            with pytest.raises(RuntimeError) as exc:
+                client.get_campaigns()
+        assert "test-api-key-12345" not in str(exc.value)
+        assert "401 Client Error" in str(exc.value)
+
 
 # ------------------------------------------------------------------
 # Campaigns

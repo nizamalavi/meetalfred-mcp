@@ -75,10 +75,14 @@ class MeetAlfredClient:
         all_params = {"webhook_key": self.api_key}
         if params:
             all_params.update(params)
-        resp = self.session.request(
-            method, url, params=all_params, json=json_body
-        )
-        resp.raise_for_status()
+        try:
+            resp = self.session.request(
+                method, url, params=all_params, json=json_body
+            )
+            resp.raise_for_status()
+        except requests.RequestException as e:
+            # The key rides in the query string, so requests puts it in the error text.
+            raise RuntimeError(str(e).replace(self.api_key, "***")) from None
         if not resp.text.strip():
             return {}
         return resp.json()
