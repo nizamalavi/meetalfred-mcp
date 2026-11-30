@@ -12,7 +12,7 @@ requires-python = ">=3.11"
 authors = [{ name = "Paul Hoskins", email = "paul@proactioncto.com" }]
 
 dependencies = [
-    "mcp >= 1.0.0",
+    "mcp >= 1.0.0, < 2",
     "requests >= 2.28.0",
 ]
 
