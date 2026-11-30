@@ -14,9 +14,13 @@ from __future__ import annotations
 import json
 import os
 
+from dotenv import find_dotenv, load_dotenv
 from mcp.server.fastmcp import FastMCP
 
 from .client import MeetAlfredClient
+
+# Pick up a .env in the working directory (or a parent); real env vars win.
+load_dotenv(find_dotenv(usecwd=True))
 
 mcp = FastMCP(
     "meetalfred",

@@ -2,6 +2,12 @@
 
 <!-- mcp-name: io.github.cphoskins/meetalfred-mcp -->
 
+> Fork of [cphoskins/meetalfred-mcp](https://github.com/cphoskins/meetalfred-mcp) by Paul Hoskins, who wrote the server. Changes in this fork:
+>
+> - The API key is removed from request error messages. The webhook API takes the key as a query parameter, so it used to appear in the text of any failed request.
+> - `mcp` is pinned below 2. Version 2 renamed `FastMCP`, and an unpinned install failed on import.
+> - The server reads a gitignored `.env`, so keys can stay out of the MCP client config.
+
 MCP server for [MeetAlfred](https://meetalfred.com) — LinkedIn automation campaign monitoring, lead management, reply tracking, messaging, tag management, campaign CRUD, and social post scheduling.
 
 ## Features
@@ -56,6 +62,10 @@ pip install -e .
 1. Log in to MeetAlfred in your browser
 2. Open DevTools > Application > Cookies
 3. Copy the `token` cookie value
+
+### .env file
+
+Copy `.env.example` to `.env` and fill in the key. `.env` is gitignored. The server loads it from the directory it is started in, and variables already set in the environment take precedence.
 
 ### Claude Code
 
