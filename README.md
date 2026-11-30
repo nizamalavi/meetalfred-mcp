@@ -7,6 +7,8 @@
 > - The API key is removed from request error messages. The webhook API takes the key as a query parameter, so it used to appear in the text of any failed request.
 > - `mcp` is pinned below 2. Version 2 renamed `FastMCP`, and an unpinned install failed on import.
 > - The server reads a gitignored `.env`, so keys can stay out of the MCP client config.
+> - Requests time out after 30 seconds instead of waiting forever.
+> - Internal API tools are only listed when `MEETALFRED_JWT_TOKEN` is set. With the API key alone, the server lists the eight webhook tools.
 
 MCP server for [MeetAlfred](https://meetalfred.com) — LinkedIn automation campaign monitoring, lead management, reply tracking, messaging, tag management, campaign CRUD, and social post scheduling.
 

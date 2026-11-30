@@ -262,12 +262,20 @@ def get_last_actions(
 # Internal API tools (require MEETALFRED_JWT_TOKEN)
 # ==================================================================
 
+
+def _jwt_tool():
+    """Register a tool only when a JWT is configured, so key-only installs list just the tools that work."""
+    if os.environ.get("MEETALFRED_JWT_TOKEN"):
+        return mcp.tool()
+    return lambda fn: fn
+
+
 # ------------------------------------------------------------------
 # Tags
 # ------------------------------------------------------------------
 
 
-@mcp.tool()
+@_jwt_tool()
 def get_all_tags() -> str:
     """Get all tags (no pagination). Requires JWT token.
 
@@ -280,7 +288,7 @@ def get_all_tags() -> str:
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def list_tags(
     page: int = 1,
     per_page: int = 25,
@@ -305,7 +313,7 @@ def list_tags(
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def create_tag(name: str) -> str:
     """Create a new tag. Requires JWT token.
 
@@ -319,7 +327,7 @@ def create_tag(name: str) -> str:
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def update_tag(tag_id: int, name: str) -> str:
     """Rename an existing tag. Requires JWT token.
 
@@ -334,7 +342,7 @@ def update_tag(tag_id: int, name: str) -> str:
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def delete_tag(tag_id: int) -> str:
     """Delete a tag. Requires JWT token.
 
@@ -353,7 +361,7 @@ def delete_tag(tag_id: int) -> str:
 # ------------------------------------------------------------------
 
 
-@mcp.tool()
+@_jwt_tool()
 def list_campaigns_detailed(
     status: str = "active",
     category: str = "linkedin",
@@ -385,7 +393,7 @@ def list_campaigns_detailed(
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def get_campaign(campaign_id: int) -> str:
     """Get full details of a single campaign. Requires JWT token.
 
@@ -399,7 +407,7 @@ def get_campaign(campaign_id: int) -> str:
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def get_campaign_counts(category: str = "linkedin") -> str:
     """Get campaign counts by status (active, draft, archived). Requires JWT token.
 
@@ -413,7 +421,7 @@ def get_campaign_counts(category: str = "linkedin") -> str:
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def update_campaign(campaign_id: int, label: str = "", status: str = "") -> str:
     """Update campaign fields. Requires JWT token.
 
@@ -436,7 +444,7 @@ def update_campaign(campaign_id: int, label: str = "", status: str = "") -> str:
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def delete_campaign(campaign_id: int) -> str:
     """Delete a campaign. Requires JWT token. Use with caution.
 
@@ -455,7 +463,7 @@ def delete_campaign(campaign_id: int) -> str:
 # ------------------------------------------------------------------
 
 
-@mcp.tool()
+@_jwt_tool()
 def list_replies_detailed(
     page: int = 1,
     per_page: int = 25,
@@ -482,7 +490,7 @@ def list_replies_detailed(
 # ------------------------------------------------------------------
 
 
-@mcp.tool()
+@_jwt_tool()
 def pause_campaign(campaign_id: int) -> str:
     """Pause a running campaign. Requires JWT token.
 
@@ -496,7 +504,7 @@ def pause_campaign(campaign_id: int) -> str:
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def resume_campaign(campaign_id: int) -> str:
     """Resume a paused campaign. Requires JWT token.
 
@@ -510,7 +518,7 @@ def resume_campaign(campaign_id: int) -> str:
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def rename_campaign(campaign_id: int, name: str) -> str:
     """Rename a campaign. Requires JWT token.
 
@@ -525,7 +533,7 @@ def rename_campaign(campaign_id: int, name: str) -> str:
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def clone_campaign(campaign_id: int) -> str:
     """Clone (duplicate) a campaign. Requires JWT token.
 
@@ -539,7 +547,7 @@ def clone_campaign(campaign_id: int) -> str:
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def archive_campaign(campaign_id: int) -> str:
     """Archive a campaign. Requires JWT token.
 
@@ -553,7 +561,7 @@ def archive_campaign(campaign_id: int) -> str:
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def get_campaign_sequence(campaign_id: int) -> str:
     """Get the touch sequence for a campaign. Requires JWT token.
 
@@ -570,7 +578,7 @@ def get_campaign_sequence(campaign_id: int) -> str:
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def update_campaign_sequence(campaign_id: int, sequence: list[dict]) -> str:
     """Update the touch sequence (message templates, delays, actions) for a campaign.
     Requires JWT token.
@@ -613,7 +621,7 @@ def update_campaign_sequence(campaign_id: int, sequence: list[dict]) -> str:
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def get_campaigns_grouped() -> str:
     """Get all campaigns grouped by category (linkedin, email, twitter). Requires JWT token."""
     try:
@@ -628,7 +636,7 @@ def get_campaigns_grouped() -> str:
 # ------------------------------------------------------------------
 
 
-@mcp.tool()
+@_jwt_tool()
 def get_conversation_messages(
     conversation_id: str,
     entity_urn: str = "",
@@ -650,7 +658,7 @@ def get_conversation_messages(
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def send_message(conversation_id: str, message: str) -> str:
     """Send a message in a conversation (reply to a lead). Requires JWT token.
 
@@ -674,7 +682,7 @@ def send_message(conversation_id: str, message: str) -> str:
 # ------------------------------------------------------------------
 
 
-@mcp.tool()
+@_jwt_tool()
 def get_campaign_leads(
     campaign_id: int,
     lead_type: str = "approved",
@@ -705,7 +713,7 @@ def get_campaign_leads(
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def get_lead_statuses(campaign_id: int) -> str:
     """Get lead status counts for a campaign (views, connects, replies, etc.). Requires JWT token.
 
@@ -719,7 +727,7 @@ def get_lead_statuses(campaign_id: int) -> str:
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def return_lead_to_campaign(
     entity_urns: list[str],
     campaign_id: int = 0,
@@ -742,7 +750,7 @@ def return_lead_to_campaign(
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def add_tags_to_leads(entity_urns: list[str], tag_ids: list[int]) -> str:
     """Add tags to one or more leads. Requires JWT token.
 
@@ -759,7 +767,7 @@ def add_tags_to_leads(entity_urns: list[str], tag_ids: list[int]) -> str:
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def exclude_leads(entity_urns: list[str], exclude: bool = True) -> str:
     """Exclude or un-exclude leads from campaigns. Requires JWT token.
 
@@ -781,7 +789,7 @@ def exclude_leads(entity_urns: list[str], exclude: bool = True) -> str:
 # ------------------------------------------------------------------
 
 
-@mcp.tool()
+@_jwt_tool()
 def list_posts(
     page: int = 1,
     per_page: int = 25,
@@ -801,7 +809,7 @@ def list_posts(
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def get_post_types() -> str:
     """Get post counts by platform type (linkedIn, facebook, instagram, twitter). Requires JWT token."""
     try:
@@ -811,7 +819,7 @@ def get_post_types() -> str:
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def get_post(post_id: int) -> str:
     """Get full details of a single post. Requires JWT token.
 
@@ -827,7 +835,7 @@ def get_post(post_id: int) -> str:
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def create_post(
     title: str,
     content: str,
@@ -867,7 +875,7 @@ def create_post(
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def update_post(
     post_id: int,
     title: str = "",
@@ -907,7 +915,7 @@ def update_post(
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def update_post_time(post_id: int, scheduled_at: str) -> str:
     """Reschedule a pending post. Requires JWT token.
 
@@ -922,7 +930,7 @@ def update_post_time(post_id: int, scheduled_at: str) -> str:
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def archive_post(post_id: int) -> str:
     """Archive a post. Requires JWT token.
 
@@ -936,7 +944,7 @@ def archive_post(post_id: int) -> str:
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def delete_post(post_id: int) -> str:
     """Delete a post. Requires JWT token. Use with caution.
 
@@ -955,7 +963,7 @@ def delete_post(post_id: int) -> str:
 # ------------------------------------------------------------------
 
 
-@mcp.tool()
+@_jwt_tool()
 def get_statistics() -> str:
     """Get global account statistics — invites sent/accepted, messages, replies, profile views,
     and acceptance/reply percentages. Requires JWT token.
@@ -969,7 +977,7 @@ def get_statistics() -> str:
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def get_campaign_activity_chart(campaign_id: int, days: int = 30) -> str:
     """Get daily activity breakdown for a campaign (last 30 days). Requires JWT token.
 
@@ -989,7 +997,7 @@ def get_campaign_activity_chart(campaign_id: int, days: int = 30) -> str:
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def get_campaign_progress(campaign_id: int) -> str:
     """Get campaign completion progress and lead status counts. Requires JWT token.
 
@@ -1006,7 +1014,7 @@ def get_campaign_progress(campaign_id: int) -> str:
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def get_campaign_sequence_progress(campaign_id: int) -> str:
     """Get detailed sequence funnel with per-step lead counts. Requires JWT token.
 
@@ -1023,7 +1031,7 @@ def get_campaign_sequence_progress(campaign_id: int) -> str:
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def get_campaign_actions(
     campaign_id: int,
     page: int = 1,
@@ -1049,7 +1057,7 @@ def get_campaign_actions(
         return json.dumps({"status": "error", "message": str(e)})
 
 
-@mcp.tool()
+@_jwt_tool()
 def get_dashboard() -> str:
     """Get dashboard view with all campaigns, their sequences, and configuration.
     Requires JWT token.
@@ -1069,7 +1077,7 @@ def get_dashboard() -> str:
 # ------------------------------------------------------------------
 
 
-@mcp.tool()
+@_jwt_tool()
 def get_unread_notification_count() -> str:
     """Get count of unread notifications. Requires JWT token."""
     try:
@@ -1084,7 +1092,7 @@ def get_unread_notification_count() -> str:
 # ------------------------------------------------------------------
 
 
-@mcp.tool()
+@_jwt_tool()
 def get_current_user() -> str:
     """Get the current authenticated user's profile. Requires JWT token."""
     try:

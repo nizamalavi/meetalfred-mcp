@@ -17,6 +17,7 @@ import requests
 
 DEFAULT_BASE_URL = "https://api.meetalfred.com/api/integrations/webhook"
 DEFAULT_API_BASE_URL = "https://api.meetalfred.com/api/v1"
+REQUEST_TIMEOUT = 30  # seconds
 
 
 class MeetAlfredClient:
@@ -77,7 +78,8 @@ class MeetAlfredClient:
             all_params.update(params)
         try:
             resp = self.session.request(
-                method, url, params=all_params, json=json_body
+                method, url, params=all_params, json=json_body,
+                timeout=REQUEST_TIMEOUT,
             )
             resp.raise_for_status()
         except requests.RequestException as e:
@@ -99,7 +101,8 @@ class MeetAlfredClient:
         url = f"{self.api_base_url}/{path.lstrip('/')}"
         headers = {"Authorization": f"Bearer {self.jwt_token}"}
         resp = self.session.request(
-            method, url, params=params, json=json_body, headers=headers
+            method, url, params=params, json=json_body, headers=headers,
+            timeout=REQUEST_TIMEOUT,
         )
         resp.raise_for_status()
         if not resp.text.strip():
