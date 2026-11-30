@@ -562,6 +562,92 @@ def archive_campaign(campaign_id: int) -> str:
 
 
 @_jwt_tool()
+def create_campaign(config: dict) -> str:
+    """Create a draft campaign with its audience and touch sequence. Requires JWT token.
+
+    The campaign is created as a draft; nothing is sent until publish_campaign is called.
+    The body shape comes from the web app and is documented in API_ENDPOINTS.md under
+    "Campaign Creation". The safest way to build one is to read a working campaign with
+    get_campaign and reuse its structure.
+
+    Args:
+        config: Full campaign body: name, category, campaignType, searchParameters or
+            salesNavigatorUrl, touchSequence, and lead options such as
+            excludeInvitedProfiles and maxSearchAmount.
+    """
+    try:
+        result = _get_client().create_campaign(config=config)
+        return json.dumps({"status": "success", "data": result}, indent=2)
+    except Exception as e:
+        return json.dumps({"status": "error", "message": str(e)})
+
+
+@_jwt_tool()
+def update_campaign_audience(campaign_id: int, audience: dict) -> str:
+    """Change the audience of an existing campaign. Requires JWT token.
+
+    Use after clone_campaign to point a copy of a working campaign at a new search.
+
+    Args:
+        campaign_id: Campaign ID.
+        audience: Audience fields to change, e.g. searchParameters, salesNavigatorUrl,
+            maxSearchAmount, excludeInvitedProfiles.
+    """
+    try:
+        result = _get_client().update_campaign_audience(campaign_id=campaign_id, audience=audience)
+        return json.dumps({"status": "success", "data": result}, indent=2)
+    except Exception as e:
+        return json.dumps({"status": "error", "message": str(e)})
+
+
+@_jwt_tool()
+def publish_campaign(campaign_id: int) -> str:
+    """Publish a draft campaign so it becomes active. Requires JWT token.
+
+    This starts real LinkedIn activity from the account (views, connection requests,
+    messages). Confirm with the account owner before calling.
+
+    Args:
+        campaign_id: Draft campaign ID to publish.
+    """
+    try:
+        result = _get_client().publish_campaign(campaign_id=campaign_id)
+        return json.dumps({"status": "success", "data": result}, indent=2)
+    except Exception as e:
+        return json.dumps({"status": "error", "message": str(e)})
+
+
+@_jwt_tool()
+def get_saved_searches() -> str:
+    """List the account's saved LinkedIn and Sales Navigator searches. Requires JWT token.
+
+    Use a saved search URL as the audience when creating a campaign.
+    """
+    try:
+        result = _get_client().get_saved_searches()
+        return json.dumps({"status": "success", "data": result}, indent=2)
+    except Exception as e:
+        return json.dumps({"status": "error", "message": str(e)})
+
+
+@_jwt_tool()
+def get_all_campaign_leads(campaign_id: int) -> str:
+    """Get every lead in a campaign in one response. Requires JWT token.
+
+    Useful for building a list of people already targeted before loading new leads.
+    Large campaigns return large responses.
+
+    Args:
+        campaign_id: Campaign ID.
+    """
+    try:
+        result = _get_client().get_all_campaign_leads(campaign_id=campaign_id)
+        return json.dumps({"status": "success", "data": result}, indent=2)
+    except Exception as e:
+        return json.dumps({"status": "error", "message": str(e)})
+
+
+@_jwt_tool()
 def get_campaign_sequence(campaign_id: int) -> str:
     """Get the touch sequence for a campaign. Requires JWT token.
 

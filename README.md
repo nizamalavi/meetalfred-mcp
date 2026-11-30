@@ -9,6 +9,7 @@
 > - The server reads a gitignored `.env`, so keys can stay out of the MCP client config.
 > - Requests time out after 30 seconds instead of waiting forever.
 > - Internal API tools are only listed when `MEETALFRED_JWT_TOKEN` is set. With the API key alone, the server lists the eight webhook tools.
+> - Campaign targeting tools on the internal API: `create_campaign`, `update_campaign_audience`, `publish_campaign`, `get_saved_searches`, `get_all_campaign_leads`. The create and audience bodies follow the web app and have not been verified against a live account.
 
 MCP server for [MeetAlfred](https://meetalfred.com) — LinkedIn automation campaign monitoring, lead management, reply tracking, messaging, tag management, campaign CRUD, and social post scheduling.
 

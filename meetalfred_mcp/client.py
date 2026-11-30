@@ -506,6 +506,49 @@ class MeetAlfredClient:
         """
         return self._api_request("PATCH", f"/campaigns/{campaign_id}/archive")
 
+    def create_campaign(self, config: dict[str, Any]) -> Any:
+        """Create a draft campaign with its audience and touch sequence.
+
+        Args:
+            config: Full campaign body (name, category, campaignType,
+                searchParameters or salesNavigatorUrl, touchSequence, lead options).
+                See API_ENDPOINTS.md, "Campaign Creation".
+        """
+        return self._api_request("POST", "/campaigns/audience", json_body=config)
+
+    def update_campaign_audience(self, campaign_id: int, audience: dict[str, Any]) -> Any:
+        """Replace the audience settings of an existing campaign.
+
+        Args:
+            campaign_id: Campaign ID.
+            audience: Audience fields to change (search parameters, Sales Navigator URL, lead options).
+        """
+        return self._api_request(
+            "PATCH", f"/campaigns/{campaign_id}/audience", json_body=audience
+        )
+
+    def publish_campaign(self, campaign_id: int) -> Any:
+        """Publish a draft campaign, moving it to active.
+
+        Args:
+            campaign_id: Campaign ID.
+        """
+        return self._api_request(
+            "POST", f"/campaigns/{campaign_id}/publish", json_body={}
+        )
+
+    def get_saved_searches(self) -> Any:
+        """Get the account's saved LinkedIn and Sales Navigator searches."""
+        return self._api_request("GET", "/users/saved-searches")
+
+    def get_all_campaign_leads(self, campaign_id: int) -> Any:
+        """Get every lead in a campaign in one response (no pagination).
+
+        Args:
+            campaign_id: Campaign ID.
+        """
+        return self._api_request("GET", f"/leads/campaign/{campaign_id}/all")
+
     def get_campaign_sequence(self, campaign_id: int) -> Any:
         """Get the touch sequence for a campaign.
 

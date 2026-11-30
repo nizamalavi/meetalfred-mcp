@@ -574,6 +574,55 @@ class TestCampaignOperations:
             assert args[0] == "POST"
             assert "/campaigns/100/clone" in args[1]
 
+    def test_create_campaign(self, jwt_client, mock_response):
+        with patch.object(
+            jwt_client.session, "request", return_value=mock_response({"id": 300})
+        ) as mock_req:
+            result = jwt_client.create_campaign({"name": "Test", "category": "linkedin"})
+            assert result == {"id": 300}
+            args, kwargs = mock_req.call_args
+            assert args[0] == "POST"
+            assert args[1].endswith("/campaigns/audience")
+            assert kwargs["json"]["name"] == "Test"
+
+    def test_update_campaign_audience(self, jwt_client, mock_response):
+        with patch.object(
+            jwt_client.session, "request", return_value=mock_response({})
+        ) as mock_req:
+            jwt_client.update_campaign_audience(100, {"maxSearchAmount": 500})
+            args, kwargs = mock_req.call_args
+            assert args[0] == "PATCH"
+            assert args[1].endswith("/campaigns/100/audience")
+            assert kwargs["json"] == {"maxSearchAmount": 500}
+
+    def test_publish_campaign(self, jwt_client, mock_response):
+        with patch.object(
+            jwt_client.session, "request", return_value=mock_response({})
+        ) as mock_req:
+            jwt_client.publish_campaign(100)
+            args, kwargs = mock_req.call_args
+            assert args[0] == "POST"
+            assert args[1].endswith("/campaigns/100/publish")
+            assert kwargs["json"] == {}
+
+    def test_get_saved_searches(self, jwt_client, mock_response):
+        with patch.object(
+            jwt_client.session, "request", return_value=mock_response([])
+        ) as mock_req:
+            jwt_client.get_saved_searches()
+            args, _ = mock_req.call_args
+            assert args[0] == "GET"
+            assert args[1].endswith("/users/saved-searches")
+
+    def test_get_all_campaign_leads(self, jwt_client, mock_response):
+        with patch.object(
+            jwt_client.session, "request", return_value=mock_response([])
+        ) as mock_req:
+            jwt_client.get_all_campaign_leads(100)
+            args, _ = mock_req.call_args
+            assert args[0] == "GET"
+            assert args[1].endswith("/leads/campaign/100/all")
+
     def test_archive_campaign(self, jwt_client, mock_response):
         with patch.object(
             jwt_client.session, "request", return_value=mock_response({})
